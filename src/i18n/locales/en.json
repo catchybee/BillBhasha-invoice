@@ -1,0 +1,23 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "clients": "Clients",
+    "invoices": "Invoices",
+    "receipts": "Receipts",
+    "settings": "Settings"
+  },
+  "dashboard": {
+    "collected": "Collected",
+    "pending": "Pending",
+    "overdue": "Overdue",
+    "newInvoice": "New Invoice",
+    "scanReceipt": "Scan Receipt"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "loading": "Loading..."
+  }
+}
