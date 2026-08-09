@@ -27,8 +27,11 @@ export default function AppLayout({ children }) {
     <div className="flex h-screen bg-[var(--color-paper)] overflow-hidden">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex flex-col w-64 bg-[var(--color-primary)] text-white">
-        <div className="p-6">
-          <h1 className="text-2xl font-bold">BillBhasha</h1>
+        <div className="p-6 flex items-center gap-3">
+          <div className="bg-[var(--color-saffron)] text-black w-8 h-8 rounded flex items-center justify-center font-bold text-lg">
+            ₹
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight">BillBhasha</h1>
         </div>
         <nav className="flex-1 px-4 space-y-2">
           {navItems.map((item) => (
@@ -64,8 +67,13 @@ export default function AppLayout({ children }) {
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col h-full overflow-hidden relative">
         {/* Mobile Header */}
-        <header className="md:hidden bg-white shadow-sm px-4 py-3 flex justify-between items-center z-10">
-          <h1 className="text-xl font-bold text-[var(--color-primary)]">BillBhasha</h1>
+        <header className="md:hidden bg-white shadow-sm px-4 py-3 flex justify-between items-center z-10 border-b border-gray-100">
+          <div className="flex items-center gap-2">
+            <div className="bg-[var(--color-saffron)] text-black w-6 h-6 rounded flex items-center justify-center font-bold text-sm">
+              ₹
+            </div>
+            <h1 className="text-xl font-bold text-gray-900 tracking-tight">BillBhasha</h1>
+          </div>
         </header>
 
         {/* Page Content */}

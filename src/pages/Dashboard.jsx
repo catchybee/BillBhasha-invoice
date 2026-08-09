@@ -58,12 +58,12 @@ export default function Dashboard() {
       <div>
         <h2 className="text-lg font-semibold mb-3 text-gray-800">{t('quickActions')}</h2>
         <div className="grid grid-cols-2 gap-4">
-          <Link to="/invoices/new" className="bg-[var(--color-primary)] text-white rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:bg-teal-800 transition shadow-sm">
+          <Link to="/invoices/new" className="bg-[#111111] text-white rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:bg-black transition shadow-sm">
             <Plus className="w-8 h-8" />
             <span className="font-medium">{t('newInvoice')}</span>
           </Link>
-          <Link to="/scan" className="bg-white border-2 border-[var(--color-primary)] text-[var(--color-primary)] rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:bg-gray-50 transition shadow-sm">
-            <Camera className="w-8 h-8" />
+          <Link to="/scan" className="bg-white border-2 border-gray-200 text-gray-800 rounded-xl p-4 flex flex-col items-center justify-center gap-2 hover:bg-gray-50 transition shadow-sm">
+            <Camera className="w-8 h-8 text-[var(--color-saffron)]" />
             <span className="font-medium">{t('scanReceipt')}</span>
           </Link>
         </div>
@@ -72,7 +72,7 @@ export default function Dashboard() {
       <div>
         <div className="flex justify-between items-center mb-3">
           <h2 className="text-lg font-semibold text-gray-800">{t('recentInvoices')}</h2>
-          <Link to="/invoices" className="text-[var(--color-primary)] text-sm font-medium hover:underline">{t('viewAll')}</Link>
+          <Link to="/invoices" className="text-gray-900 text-sm font-bold hover:underline">{t('viewAll')}</Link>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
           {invoices.length === 0 ? (

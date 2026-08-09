@@ -56,7 +56,7 @@ export default function Scan() {
     try {
       await saveReceipt({
         vendorName: result.vendorName,
-        receiptDate: result.date,
+        receiptDate: result.date ? new Date(result.date).getTime() : undefined,
         gstin: result.gstin,
         totalAmount: result.totalAmount,
         taxAmount: result.taxAmount,
