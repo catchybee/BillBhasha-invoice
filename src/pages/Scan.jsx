@@ -9,6 +9,7 @@ export default function Scan() {
   const saveReceipt = useMutation(api.receipts.save);
   const receipts = useQuery(api.receipts.list) || [];
   
+  const [showSuccessBanner, setShowSuccessBanner] = useState(false);
   const [isScanningMode, setIsScanningMode] = useState(false);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -63,19 +64,27 @@ export default function Scan() {
         lineItems: result.lineItems || [],
         confidenceScore: result.confidenceScore
       });
-      alert("Receipt saved successfully!");
       setResult(null);
       setFile(null);
       setPreview(null);
       setIsScanningMode(false);
+      setShowSuccessBanner(true);
+      setTimeout(() => setShowSuccessBanner(false), 4000);
     } catch (err) {
-      alert("Failed to save: " + err.message);
+      setError("Failed to save: " + err.message);
     }
   };
 
   if (!isScanningMode && receipts.length > 0) {
     return (
       <div className="max-w-4xl mx-auto space-y-6">
+        {showSuccessBanner && (
+          <div className="bg-green-50 border border-green-200 text-green-700 p-4 rounded-xl flex items-center gap-3 shadow-sm animate-in fade-in slide-in-from-top-4">
+            <CheckCircle2 className="w-6 h-6 shrink-0" />
+            <p className="font-medium">Receipt saved successfully! It has been added to your history.</p>
+          </div>
+        )}
+        
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Receipts</h1>
