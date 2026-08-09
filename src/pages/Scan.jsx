@@ -1,15 +1,15 @@
 import { useState, useRef } from "react";
-import { useMutation, useAction } from "convex/react";
+import { useMutation, useAction, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
-import { Upload, Camera, FileCheck, CheckCircle2, AlertCircle } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Upload, Camera, FileCheck, CheckCircle2, AlertCircle, Plus, Receipt, Search } from "lucide-react";
 import { formatINR } from "../lib/currency";
 
 export default function Scan() {
-  const navigate = useNavigate();
   const scanReceipt = useAction(api.ai.scanReceipt);
   const saveReceipt = useMutation(api.receipts.save);
+  const receipts = useQuery(api.receipts.list) || [];
   
+  const [isScanningMode, setIsScanningMode] = useState(false);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [isScanning, setIsScanning] = useState(false);
@@ -63,18 +63,77 @@ export default function Scan() {
         lineItems: result.lineItems || [],
         confidenceScore: result.confidenceScore
       });
-      alert("Receipt saved to expenses/history successfully!");
-      navigate('/');
+      alert("Receipt saved successfully!");
+      setResult(null);
+      setFile(null);
+      setPreview(null);
+      setIsScanningMode(false);
     } catch (err) {
       alert("Failed to save: " + err.message);
     }
   };
 
+  if (!isScanningMode && receipts.length > 0) {
+    return (
+      <div className="max-w-4xl mx-auto space-y-6">
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Receipts</h1>
+            <p className="text-gray-500 mt-1">Manage your scanned vendor bills and receipts.</p>
+          </div>
+          <button 
+            onClick={() => setIsScanningMode(true)}
+            className="bg-[var(--color-primary)] text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 hover:bg-teal-800 transition shadow-sm"
+          >
+            <Plus className="w-5 h-5" /> Scan New
+          </button>
+        </div>
+
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="divide-y divide-gray-100">
+            {receipts.map(receipt => (
+              <div key={receipt._id} className="p-4 hover:bg-gray-50 transition flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="bg-gray-100 p-3 rounded-lg text-gray-500">
+                    <Receipt className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-gray-900">{receipt.vendorName || 'Unknown Vendor'}</h3>
+                    <p className="text-sm text-gray-500">
+                      {receipt.receiptDate ? new Date(receipt.receiptDate).toLocaleDateString() : 'No date'}
+                      {receipt.gstin && ` • GSTIN: ${receipt.gstin}`}
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="font-bold text-gray-900 text-lg">{formatINR(receipt.totalAmount || 0)}</p>
+                  <span className="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-full">
+                    {receipt.lineItems?.length || 0} items
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Scan Receipt</h1>
-        <p className="text-gray-500 mt-1">Upload a vendor bill or receipt to automatically extract details using AI.</p>
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Scan Receipt</h1>
+          <p className="text-gray-500 mt-1">Upload a vendor bill or receipt to automatically extract details using AI.</p>
+        </div>
+        {receipts.length > 0 && (
+          <button 
+            onClick={() => setIsScanningMode(false)}
+            className="text-gray-600 hover:text-gray-900 px-4 py-2 rounded-lg font-medium border border-gray-200 hover:bg-gray-50 transition"
+          >
+            Cancel
+          </button>
+        )}
       </div>
 
       {!result && (
