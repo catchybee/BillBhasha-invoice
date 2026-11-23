@@ -69,7 +69,7 @@ export default function InvoiceDetail() {
       });
       setReminder(res.message);
     } catch (e) {
-      alert("Failed to generate reminder: " + e.message);
+      alert("Failed to generate reminder: " + (e.data || e.message));
     } finally {
       setIsGeneratingReminder(false);
     }

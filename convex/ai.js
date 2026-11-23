@@ -2,8 +2,28 @@
 
 import { action } from "./_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { v } from "convex/values";
+import { v, ConvexError } from "convex/values";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+
+// Resilient model generator with automated fallback
+async function generateWithFallback(genAI, contents) {
+  const models = ["gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-flash-latest"];
+  let lastError = null;
+  for (const modelName of models) {
+    try {
+      const model = genAI.getGenerativeModel({ model: modelName });
+      const result = await model.generateContent(contents);
+      const response = await result.response;
+      let text = response.text();
+      text = text.replace(/```json/g, "").replace(/```/g, "").trim();
+      return JSON.parse(text);
+    } catch (err) {
+      console.warn(`Model ${modelName} request failed:`, err.message);
+      lastError = err;
+    }
+  }
+  throw lastError;
+}
 
 export const scanReceipt = action({
   args: {
@@ -12,13 +32,12 @@ export const scanReceipt = action({
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (userId === null) throw new Error("Not authenticated");
+    if (userId === null) throw new ConvexError("Not authenticated");
 
     const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) throw new Error("GEMINI_API_KEY is not set in Convex environment variables.");
+    if (!apiKey) throw new ConvexError("GEMINI_API_KEY is not set in Convex environment variables.");
 
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
 
     const prompt = `You are a receipt OCR engine for Indian small businesses. Read the receipt image
 carefully and return STRICT JSON only (no markdown, no commentary) with EXACTLY:
@@ -45,14 +64,13 @@ Plain numbers only — no currency symbols, no thousands separators.`;
     ];
 
     try {
-      const result = await model.generateContent([prompt, ...imageParts]);
-      const response = await result.response;
-      let text = response.text();
-      text = text.replace(/```json/g, "").replace(/```/g, "").trim();
-      return JSON.parse(text);
+      return await generateWithFallback(genAI, [prompt, ...imageParts]);
     } catch (error) {
       console.error("Gemini Scan Error:", error);
-      throw new Error("Failed to scan receipt: " + error.message);
+      if (error && error.message && (error.message.includes("503") || error.message.includes("overloaded"))) {
+        throw new ConvexError("Google Gemini API is currently experiencing high demand. Please try scanning again in a minute.");
+      }
+      throw new ConvexError("Failed to scan receipt: " + (error?.message || "Unknown error"));
     }
   },
 });
@@ -64,13 +82,12 @@ export const translateItems = action({
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (userId === null) throw new Error("Not authenticated");
+    if (userId === null) throw new ConvexError("Not authenticated");
 
     const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) throw new Error("GEMINI_API_KEY is not set in Convex environment variables.");
+    if (!apiKey) throw new ConvexError("GEMINI_API_KEY is not set in Convex environment variables.");
 
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
 
     const prompt = `You are a professional translator for Indian business invoices. Translate each
 line item below into ${args.targetLanguage}. Rules: keep brand/model names and
@@ -80,14 +97,10 @@ Input: ${JSON.stringify(args.items)}
 Language map: hi=Hindi (Devanagari), gu=Gujarati, bn=Bengali, mr=Marathi, ta=Tamil, te=Telugu, kn=Kannada.`;
 
     try {
-      const result = await model.generateContent(prompt);
-      const response = await result.response;
-      let text = response.text();
-      text = text.replace(/```json/g, "").replace(/```/g, "").trim();
-      return JSON.parse(text);
+      return await generateWithFallback(genAI, prompt);
     } catch (error) {
       console.error("Gemini Translate Error:", error);
-      throw new Error("Failed to translate items: " + error.message);
+      throw new ConvexError("Failed to translate items: " + (error?.message || "Unknown error"));
     }
   },
 });
@@ -102,13 +115,12 @@ export const generateReminder = action({
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (userId === null) throw new Error("Not authenticated");
+    if (userId === null) throw new ConvexError("Not authenticated");
 
     const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) throw new Error("GEMINI_API_KEY is not set in Convex environment variables.");
+    if (!apiKey) throw new ConvexError("GEMINI_API_KEY is not set in Convex environment variables.");
 
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
 
     const daysLate = Math.floor((Date.now() - args.dueDate) / (1000 * 60 * 60 * 24));
     let tone = "Friendly";
@@ -123,14 +135,10 @@ Keep invoice number and amount in digits. No subject line, no placeholders, no
 English translation. Return STRICT JSON {"message": "..."}.`;
 
     try {
-      const result = await model.generateContent(prompt);
-      const response = await result.response;
-      let text = response.text();
-      text = text.replace(/```json/g, "").replace(/```/g, "").trim();
-      return JSON.parse(text);
+      return await generateWithFallback(genAI, prompt);
     } catch (error) {
       console.error("Gemini Reminder Error:", error);
-      throw new Error("Failed to generate reminder: " + error.message);
+      throw new ConvexError("Failed to generate reminder: " + (error?.message || "Unknown error"));
     }
   },
 });

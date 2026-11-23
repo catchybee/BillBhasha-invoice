@@ -46,7 +46,7 @@ export default function Scan() {
       setResult(res);
     } catch (err) {
       console.error(err);
-      setError(err.message || "Failed to parse receipt. Please try again with a clearer image.");
+      setError(err.data || err.message || "Failed to parse receipt. Please try again with a clearer image.");
     } finally {
       setIsScanning(false);
     }
@@ -71,7 +71,7 @@ export default function Scan() {
       setShowSuccessBanner(true);
       setTimeout(() => setShowSuccessBanner(false), 4000);
     } catch (err) {
-      setError("Failed to save: " + err.message);
+      setError("Failed to save: " + (err.data || err.message));
     }
   };
 
